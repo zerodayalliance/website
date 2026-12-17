@@ -1,15 +1,47 @@
+export interface ITenureSummary {
+  _id: string;
+  sys: {
+    id: string;
+  };
+  id: string | number;
+  name: string;
+  slug: string;
+}
+
+export interface ITeamWithLinks extends ITeam {
+  linkedFrom?: {
+    entryCollection: {
+      items: Array<{
+        sys: {
+          id: string;
+        };
+      }>;
+    };
+  };
+}
+
+export interface ITeamCollection {
+  total: number;
+  skip: number;
+  limit: number;
+  items: ITeamWithLinks[];
+}
+
 export interface ITenuresCollectionQuery {
   tenuresCollection: {
     total: number;
     skip: number;
     limit: number;
-    items: ITenure[];
+    items: ITenureSummary[];
   };
+  teams202425Collection: ITeamCollection;
+  teams202526Collection: ITeamCollection;
+  teams202627Collection: ITeamCollection;
 }
 
 export interface ITenure {
   _id: string;
-  id: string;
+  id: string | number;
   name: string;
   slug: string;
   teamsCollection: {
@@ -22,7 +54,7 @@ export interface ITenure {
 
 export interface ITeam {
   _id: string;
-  id: string;
+  id: string | number | null;
   name: string;
   membersCollection: {
     total: number;
@@ -34,7 +66,7 @@ export interface ITeam {
 
 export interface IMember {
   _id: string;
-  uid: string;
+  uid: string | number | null;
   name: string;
   role: string;
   bio: string | null;

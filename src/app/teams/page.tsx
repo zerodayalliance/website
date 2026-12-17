@@ -4,21 +4,41 @@ import Info from "./_components/Info";
 import EndHelix from "./_components/EndHelix";
 import ExpandableCard from "./_components/ExpandableCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ITenuresCollectionQuery } from "@/types/teams";
+import { ITeam, ITenuresCollectionQuery } from "@/types/teams";
 import { GetTeams } from "./gql";
 
 export const revalidate = 86400; // 24 Hours fallback (revalidated on-demand via webhook)
 
+function compareTeamOrder(a: ITeam, b: ITeam): number {
+  if (a.id == null && b.id == null) return 0;
+  if (a.id == null) return 1;
+  if (b.id == null) return -1;
+  return Number(a.id) - Number(b.id);
+}
+
 export default async function Teams() {
   const data: ITenuresCollectionQuery = await graphqlClient.request(GetTeams);
 
-  const tenures = data.tenuresCollection.items;
+  const allTeams = [
+    ...data.teams202425Collection.items,
+    ...data.teams202526Collection.items,
+    ...data.teams202627Collection.items,
+  ];
 
-  tenures.sort((a, b) => Number(b.id) - Number(a.id));
+  const tenures = data.tenuresCollection.items
+    .map((tenure) => ({
+      ...tenure,
+      teams: allTeams
+        .filter((team) =>
+          team.linkedFrom?.entryCollection.items.some(
+            (entry) => entry.sys.id === tenure.sys.id
+          )
+        )
+        .sort(compareTeamOrder),
+    }))
+    .sort((a, b) => Number(a.id) - Number(b.id));
 
-  tenures.map((tenure) =>
-    tenure.teamsCollection.items.sort((a, b) => Number(a.id) - Number(b.id))
-  );
+  const defaultTenureSlug = tenures[tenures.length - 1]?.slug;
 
   return (
     <>
@@ -28,11 +48,11 @@ export default async function Teams() {
           <Info />
         </div>
         <div className="mt-10"></div>
-        <Tabs defaultValue={tenures[0].slug}>
+        <Tabs defaultValue={defaultTenureSlug}>
           <TabsList className="mx-auto mb-10 p-1.5 gap-1.5 rounded-full bg-onhold dark:bg-primary">
-            {tenures.reverse().map((tenure) => (
+            {tenures.map((tenure) => (
               <TabsTrigger
-                key={tenure.id}
+                key={tenure._id}
                 value={tenure.slug}
                 className="rounded-full data-[state=active]:bg-quaternary dark:data-[state=active]:bg-secondary"
               >
@@ -41,9 +61,9 @@ export default async function Teams() {
             ))}
           </TabsList>
           {tenures.map((tenure) => (
-            <TabsContent key={tenure.id} value={tenure.slug}>
-              {tenure.teamsCollection.items.map((team) => (
-                <div key={team.id} className="mb-10">
+            <TabsContent key={tenure._id} value={tenure.slug}>
+              {tenure.teams.map((team) => (
+                <div key={team._id} className="mb-10">
                   <h1 className="font-gidugu text-6xl text-hero text-center mb-2">
                     {team.name}
                   </h1>
