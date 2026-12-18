@@ -1,5 +1,54 @@
 import { gql } from "graphql-request";
 
+const teamCollectionFields = `
+  total
+  skip
+  limit
+  items {
+    _id
+    id
+    name
+    linkedFrom {
+      entryCollection(limit: 5) {
+        items {
+          sys {
+            id
+          }
+        }
+      }
+    }
+    membersCollection(limit: 15) {
+      total
+      skip
+      limit
+      items {
+        _id
+        uid
+        name
+        role
+        bio
+        linkedin
+        github
+        twitter
+        threads
+        instagram
+        facebook
+        website
+        email
+        pfp {
+          title
+          description
+          contentType
+          size
+          url
+          width
+          height
+        }
+      }
+    }
+  }
+`;
+
 export const GetTeams = gql`
   query TenuresCollection {
     tenuresCollection(limit: 15) {
@@ -8,85 +57,22 @@ export const GetTeams = gql`
       limit
       items {
         _id
+        sys {
+          id
+        }
         id
         name
         slug
-        teamsCollection(limit: 15) {
-          total
-          skip
-          limit
-          items {
-            ... on Teams202425 {
-              _id
-              id
-              name
-              membersCollection(limit: 15) {
-                total
-                skip
-                limit
-                items {
-                  _id
-                  uid
-                  name
-                  role
-                  bio
-                  linkedin
-                  github
-                  twitter
-                  threads
-                  instagram
-                  facebook
-                  website
-                  email
-                  pfp {
-                    title
-                    description
-                    contentType
-                    size
-                    url
-                    width
-                    height
-                  }
-                }
-              }
-            }
-            ... on Teams202526 {
-              _id
-              id
-              name
-              membersCollection(limit: 15) {
-                total
-                skip
-                limit
-                items {
-                  _id
-                  uid
-                  name
-                  role
-                  bio
-                  linkedin
-                  github
-                  twitter
-                  threads
-                  instagram
-                  facebook
-                  website
-                  email
-                  pfp {
-                    title
-                    description
-                    contentType
-                    size
-                    url
-                    width
-                    height
-                  }
-                }
-              }
-            }
-          }
-        }
       }
+    }
+    teams202425Collection(limit: 15) {
+      ${teamCollectionFields}
+    }
+    teams202526Collection(limit: 15) {
+      ${teamCollectionFields}
+    }
+    teams202627Collection(limit: 15) {
+      ${teamCollectionFields}
     }
   }
 `;
